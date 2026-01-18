@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { generateFlashGridChallenge, getColorHex } from '@/lib/game/generators/flashGrid'
+import { useReducedMotion } from '@/lib/hooks/useReducedMotion'
 import { GameHUD } from './GameHUD'
 import { TimerBar } from './TimerBar'
 import { PatternGrid } from './PatternGrid'
@@ -30,6 +31,7 @@ export function FlashGridGame({ params, seed, onComplete }: FlashGridGameProps) 
   const [selectedColor, setSelectedColor] = useState(0)
   const [events, setEvents] = useState<Array<{ t: number; type: string }>>([])
   const [startTime, setStartTime] = useState(0)
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
     setChallenge(generateFlashGridChallenge(seed, 3))
@@ -73,6 +75,11 @@ export function FlashGridGame({ params, seed, onComplete }: FlashGridGameProps) 
 
   const colorPalette = Array.from({ length: params.colors }, (_, i) => i)
 
+  // Animation variants that respect reduced motion preference
+  const fadeVariants = prefersReducedMotion
+    ? { initial: {}, animate: {} }
+    : { initial: { opacity: 0 }, animate: { opacity: 1 } }
+
   return (
     <div className="space-y-6">
       <GameHUD
@@ -84,8 +91,8 @@ export function FlashGridGame({ params, seed, onComplete }: FlashGridGameProps) 
 
       {phase === 'ready' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="text-center space-y-4"
         >
           <h2 className="text-2xl font-bold">Flash Grid</h2>
@@ -105,8 +112,8 @@ export function FlashGridGame({ params, seed, onComplete }: FlashGridGameProps) 
 
       {phase === 'memorize' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="space-y-4"
         >
           <TimerBar durationMs={params.exposureMs} />
@@ -115,6 +122,7 @@ export function FlashGridGame({ params, seed, onComplete }: FlashGridGameProps) 
             gridSize={params.gridSize}
             interactive={false}
             showColors={true}
+            reducedMotion={prefersReducedMotion}
           />
           <p className="text-center text-muted-foreground">Memorize the pattern!</p>
         </motion.div>
@@ -122,20 +130,23 @@ export function FlashGridGame({ params, seed, onComplete }: FlashGridGameProps) 
 
       {phase === 'input' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="space-y-4"
         >
           {/* Color Palette */}
-          <div className="flex justify-center gap-2">
+          <div className="flex justify-center gap-2" role="radiogroup" aria-label="Select color">
             {colorPalette.map(color => (
               <button
                 key={color}
                 onClick={() => setSelectedColor(color)}
-                className={`w-10 h-10 rounded-lg transition-all ${
+                className={`w-10 h-10 rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary ${
                   selectedColor === color ? 'ring-2 ring-offset-2 ring-primary scale-110' : ''
                 }`}
                 style={{ backgroundColor: getColorHex(color) }}
+                role="radio"
+                aria-checked={selectedColor === color}
+                aria-label={`Color ${color + 1}`}
               />
             ))}
           </div>
@@ -146,6 +157,7 @@ export function FlashGridGame({ params, seed, onComplete }: FlashGridGameProps) 
             interactive={true}
             showColors={true}
             onCellClick={handleCellClick}
+            reducedMotion={prefersReducedMotion}
           />
 
           <div className="flex justify-center">
@@ -158,8 +170,8 @@ export function FlashGridGame({ params, seed, onComplete }: FlashGridGameProps) 
 
       {phase === 'submitted' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="text-center"
         >
           <p className="text-muted-foreground">Submitting...</p>

@@ -8,6 +8,8 @@ export interface League {
   bgClass: string
   textClass: string
   icon: string
+  tier: number // Numeric tier for accessibility (1-6)
+  tierLabel: string // Text representation of tier level
 }
 
 export const LEAGUES: League[] = [
@@ -19,6 +21,8 @@ export const LEAGUES: League[] = [
     bgClass: 'bg-bronze/20',
     textClass: 'text-bronze',
     icon: '🥉',
+    tier: 1,
+    tierLabel: 'I',
   },
   {
     name: 'Silver',
@@ -28,6 +32,8 @@ export const LEAGUES: League[] = [
     bgClass: 'bg-silver/30',
     textClass: 'text-gray-500',
     icon: '🥈',
+    tier: 2,
+    tierLabel: 'II',
   },
   {
     name: 'Gold',
@@ -37,6 +43,8 @@ export const LEAGUES: League[] = [
     bgClass: 'bg-gold/20',
     textClass: 'text-yellow-600',
     icon: '🥇',
+    tier: 3,
+    tierLabel: 'III',
   },
   {
     name: 'Platinum',
@@ -46,6 +54,8 @@ export const LEAGUES: League[] = [
     bgClass: 'bg-platinum/30',
     textClass: 'text-gray-400',
     icon: '💎',
+    tier: 4,
+    tierLabel: 'IV',
   },
   {
     name: 'Diamond',
@@ -55,6 +65,8 @@ export const LEAGUES: League[] = [
     bgClass: 'bg-diamond/30',
     textClass: 'text-cyan-500',
     icon: '💠',
+    tier: 5,
+    tierLabel: 'V',
   },
   {
     name: 'Master',
@@ -64,6 +76,8 @@ export const LEAGUES: League[] = [
     bgClass: 'bg-master/20',
     textClass: 'text-purple-500',
     icon: '👑',
+    tier: 6,
+    tierLabel: 'VI',
   },
 ]
 

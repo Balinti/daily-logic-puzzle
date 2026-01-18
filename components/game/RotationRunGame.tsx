@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { generateRotationRunChallenge, getTransformLabel } from '@/lib/game/generators/rotationRun'
+import { useReducedMotion } from '@/lib/hooks/useReducedMotion'
 import { GameHUD } from './GameHUD'
 import { TimerBar } from './TimerBar'
 import { PatternGrid } from './PatternGrid'
@@ -30,6 +31,7 @@ export function RotationRunGame({ params, seed, onComplete }: RotationRunGamePro
   )
   const [events, setEvents] = useState<Array<{ t: number; type: string }>>([])
   const [startTime, setStartTime] = useState(0)
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
     setChallenge(generateRotationRunChallenge(seed, 3))
@@ -71,6 +73,11 @@ export function RotationRunGame({ params, seed, onComplete }: RotationRunGamePro
     return grid.map(row => row.map(cell => cell ? 0 : -1))
   }
 
+  // Animation variants that respect reduced motion preference
+  const fadeVariants = prefersReducedMotion
+    ? { initial: {}, animate: {} }
+    : { initial: { opacity: 0 }, animate: { opacity: 1 } }
+
   return (
     <div className="space-y-6">
       <GameHUD
@@ -82,8 +89,8 @@ export function RotationRunGame({ params, seed, onComplete }: RotationRunGamePro
 
       {phase === 'ready' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="text-center space-y-4"
         >
           <h2 className="text-2xl font-bold">Rotation Run</h2>
@@ -107,8 +114,8 @@ export function RotationRunGame({ params, seed, onComplete }: RotationRunGamePro
 
       {phase === 'showing' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="space-y-4"
         >
           <TimerBar durationMs={params.showMs} />
@@ -125,6 +132,7 @@ export function RotationRunGame({ params, seed, onComplete }: RotationRunGamePro
             interactive={false}
             showColors={true}
             binaryMode={true}
+            reducedMotion={prefersReducedMotion}
           />
 
           <div className="text-center">
@@ -138,8 +146,8 @@ export function RotationRunGame({ params, seed, onComplete }: RotationRunGamePro
 
       {phase === 'input' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="space-y-4"
         >
           <div className="text-center">
@@ -155,6 +163,7 @@ export function RotationRunGame({ params, seed, onComplete }: RotationRunGamePro
             showColors={true}
             binaryMode={true}
             onCellClick={handleCellClick}
+            reducedMotion={prefersReducedMotion}
           />
 
           <p className="text-center text-sm text-muted-foreground">
@@ -171,8 +180,8 @@ export function RotationRunGame({ params, seed, onComplete }: RotationRunGamePro
 
       {phase === 'submitted' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="text-center"
         >
           <p className="text-muted-foreground">Submitting...</p>

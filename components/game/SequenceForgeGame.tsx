@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { generateSequenceForgeChallenge, getShapeName, getColorHex } from '@/lib/game/generators/sequenceForge'
+import { useReducedMotion } from '@/lib/hooks/useReducedMotion'
 import { GameHUD } from './GameHUD'
 import { ShapeToken } from './ShapeToken'
 
@@ -20,6 +21,9 @@ interface SequenceForgeGameProps {
 
 type GamePhase = 'ready' | 'showing' | 'input' | 'submitted'
 
+const SHAPE_NAMES = ['Circle', 'Square', 'Triangle', 'Diamond']
+const COLOR_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Orange']
+
 export function SequenceForgeGame({ params, seed, onComplete }: SequenceForgeGameProps) {
   const [phase, setPhase] = useState<GamePhase>('ready')
   const [challenge, setChallenge] = useState(() => generateSequenceForgeChallenge(seed, 3))
@@ -27,6 +31,7 @@ export function SequenceForgeGame({ params, seed, onComplete }: SequenceForgeGam
   const [userAnswers, setUserAnswers] = useState<Array<{ shape: number; color: number }>>([])
   const [events, setEvents] = useState<Array<{ t: number; type: string }>>([])
   const [startTime, setStartTime] = useState(0)
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
     setChallenge(generateSequenceForgeChallenge(seed, 3))
@@ -85,6 +90,15 @@ export function SequenceForgeGame({ params, seed, onComplete }: SequenceForgeGam
     }
   }
 
+  // Animation variants that respect reduced motion preference
+  const fadeVariants = prefersReducedMotion
+    ? { initial: {}, animate: {} }
+    : { initial: { opacity: 0 }, animate: { opacity: 1 } }
+
+  const scaleVariants = prefersReducedMotion
+    ? { initial: {}, animate: {}, exit: {} }
+    : { initial: { scale: 0, opacity: 0 }, animate: { scale: 1, opacity: 1 }, exit: { scale: 0, opacity: 0 } }
+
   return (
     <div className="space-y-6">
       <GameHUD
@@ -96,8 +110,8 @@ export function SequenceForgeGame({ params, seed, onComplete }: SequenceForgeGam
 
       {phase === 'ready' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="text-center space-y-4"
         >
           <h2 className="text-2xl font-bold">Sequence Forge</h2>
@@ -116,20 +130,20 @@ export function SequenceForgeGame({ params, seed, onComplete }: SequenceForgeGam
 
       {phase === 'showing' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="text-center space-y-4"
         >
           <p className="text-muted-foreground">Watch the sequence...</p>
-          <div className="h-32 flex items-center justify-center">
+          <div className="h-32 flex items-center justify-center" aria-live="polite">
             <AnimatePresence mode="wait">
               {currentShowIndex < challenge.sequence.length && (
                 <motion.div
                   key={currentShowIndex}
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
+                  initial={scaleVariants.initial}
+                  animate={scaleVariants.animate}
+                  exit={scaleVariants.exit}
+                  transition={prefersReducedMotion ? undefined : { duration: 0.2 }}
                 >
                   <ShapeToken
                     shape={challenge.sequence[currentShowIndex].shape}
@@ -148,20 +162,26 @@ export function SequenceForgeGame({ params, seed, onComplete }: SequenceForgeGam
 
       {phase === 'input' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="space-y-4"
         >
           {/* Current answer sequence */}
-          <div className="min-h-16 flex items-center justify-center gap-2 p-4 bg-muted rounded-lg flex-wrap">
+          <div
+            className="min-h-16 flex items-center justify-center gap-2 p-4 bg-muted rounded-lg flex-wrap"
+            role="list"
+            aria-label="Your sequence"
+          >
             {userAnswers.length === 0 ? (
               <p className="text-muted-foreground">Click tokens below to build your sequence</p>
             ) : (
               userAnswers.map((token, i) => (
                 <motion.div
                   key={i}
-                  initial={{ scale: 0 }}
+                  initial={prefersReducedMotion ? {} : { scale: 0 }}
                   animate={{ scale: 1 }}
+                  role="listitem"
+                  aria-label={`Position ${i + 1}: ${COLOR_NAMES[token.color] || `Color ${token.color + 1}`} ${SHAPE_NAMES[token.shape] || `Shape ${token.shape + 1}`}`}
                 >
                   <ShapeToken shape={token.shape} color={token.color} size="md" />
                 </motion.div>
@@ -174,13 +194,18 @@ export function SequenceForgeGame({ params, seed, onComplete }: SequenceForgeGam
           </p>
 
           {/* Token palette */}
-          <div className="grid grid-cols-4 gap-2 justify-items-center max-w-xs mx-auto">
+          <div
+            className="grid grid-cols-4 gap-2 justify-items-center max-w-xs mx-auto"
+            role="group"
+            aria-label="Available tokens"
+          >
             {allTokens.map((token, i) => (
               <button
                 key={i}
                 onClick={() => handleTokenSelect(token.shape, token.color)}
-                className="p-2 rounded-lg hover:bg-muted transition-colors"
+                className="p-2 rounded-lg hover:bg-muted transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 disabled={userAnswers.length >= params.steps}
+                aria-label={`${COLOR_NAMES[token.color] || `Color ${token.color + 1}`} ${SHAPE_NAMES[token.shape] || `Shape ${token.shape + 1}`}`}
               >
                 <ShapeToken shape={token.shape} color={token.color} size="sm" />
               </button>
@@ -207,8 +232,8 @@ export function SequenceForgeGame({ params, seed, onComplete }: SequenceForgeGam
 
       {phase === 'submitted' && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={fadeVariants.initial}
+          animate={fadeVariants.animate}
           className="text-center"
         >
           <p className="text-muted-foreground">Submitting...</p>
