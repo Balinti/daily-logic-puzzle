@@ -129,7 +129,7 @@ export default function ProfilePage() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Sign in with Google to use your Google profile picture, or we'll
+            Sign in with Google to use your Google profile picture, or we&apos;ll
             generate an avatar based on your display name.
           </p>
         </CardContent>

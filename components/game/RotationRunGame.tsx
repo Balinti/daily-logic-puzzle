@@ -137,7 +137,7 @@ export function RotationRunGame({ params, seed, onComplete }: RotationRunGamePro
 
           <div className="text-center">
             <p className="text-muted-foreground">
-              Memorize this pattern. You'll need to show what it looks like after:
+              Memorize this pattern. You&apos;ll need to show what it looks like after:
             </p>
             <Badge className="mt-2">{getTransformLabel(params.transform)}</Badge>
           </div>

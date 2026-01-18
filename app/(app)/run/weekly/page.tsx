@@ -87,7 +87,7 @@ export default function WeeklyRunPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              <span>This Week's Challenge</span>
+              <span>This Week&apos;s Challenge</span>
               {weeklyData && (
                 <Badge variant="secondary">
                   Week {weeklyData.week_key}
@@ -118,7 +118,7 @@ export default function WeeklyRunPage() {
               {weeklyData?.free_runs_remaining === 0 ? (
                 <div>
                   <p className="text-muted-foreground mb-4">
-                    You've used your free weekly run.
+                    You&apos;ve used your free weekly run.
                     Upgrade for unlimited runs!
                   </p>
                   <Button onClick={() => setShowPaywall(true)}>

@@ -100,7 +100,7 @@ export default function PricingPage() {
             </div>
 
             <div>
-              <h3 className="font-semibold mb-2">What's included in League+?</h3>
+              <h3 className="font-semibold mb-2">What&apos;s included in League+?</h3>
               <p className="text-muted-foreground">
                 League+ unlocks unlimited weekly runs, full stats and performance analytics,
                 speed-accuracy profiles, and complete historical data.
@@ -110,7 +110,7 @@ export default function PricingPage() {
             <div>
               <h3 className="font-semibold mb-2">How does the 7-day trial work?</h3>
               <p className="text-muted-foreground">
-                Start your trial with no payment required for 7 days. You'll get full access to
+                Start your trial with no payment required for 7 days. You&apos;ll get full access to
                 all League+ features. Cancel anytime before the trial ends to avoid charges.
               </p>
             </div>
@@ -119,12 +119,12 @@ export default function PricingPage() {
               <h3 className="font-semibold mb-2">Can I cancel anytime?</h3>
               <p className="text-muted-foreground">
                 Yes! You can cancel your subscription at any time from your account settings.
-                You'll continue to have access until the end of your billing period.
+                You&apos;ll continue to have access until the end of your billing period.
               </p>
             </div>
 
             <div>
-              <h3 className="font-semibold mb-2">What's the difference between weekly and annual billing?</h3>
+              <h3 className="font-semibold mb-2">What&apos;s the difference between weekly and annual billing?</h3>
               <p className="text-muted-foreground">
                 Both plans include the same features. Annual billing saves you over 50%
                 compared to weekly billing. Both start with a 7-day free trial.
