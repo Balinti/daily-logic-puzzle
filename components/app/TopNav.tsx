@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Badge } from '@/components/ui/badge'
+import { ThemeToggle } from '@/components/app/ThemeToggle'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
@@ -49,7 +50,7 @@ export function TopNav({ user, entitlement }: TopNavProps) {
           <span className="hidden sm:inline">Pattern League</span>
         </Link>
 
-        <nav className="ml-6 hidden md:flex items-center gap-4 text-sm">
+        <nav id="main-nav" className="ml-6 hidden md:flex items-center gap-4 text-sm">
           <Link
             href="/app"
             className={pathname === '/app' ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}
@@ -77,6 +78,7 @@ export function TopNav({ user, entitlement }: TopNavProps) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
           {!isPaid && (
             <Link href="/pricing">
               <Button variant="outline" size="sm" className="hidden sm:flex gap-1">

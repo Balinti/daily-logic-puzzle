@@ -2,6 +2,7 @@
 
 import { TopNav } from './TopNav'
 import { SideNav } from './SideNav'
+import { SkipLinks } from './SkipLinks'
 
 interface AppShellProps {
   children: React.ReactNode
@@ -19,10 +20,11 @@ interface AppShellProps {
 export function AppShell({ children, user, entitlement }: AppShellProps) {
   return (
     <div className="min-h-screen bg-background">
+      <SkipLinks />
       <TopNav user={user} entitlement={entitlement} />
       <div className="flex">
         <SideNav />
-        <main className="flex-1 p-6 lg:p-8">
+        <main id="main-content" className="flex-1 p-6 lg:p-8" tabIndex={-1}>
           <div className="mx-auto max-w-6xl">
             {children}
           </div>

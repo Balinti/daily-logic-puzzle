@@ -1,0 +1,45 @@
+{
+  "name": "Pattern League",
+  "short_name": "PatternLeague",
+  "description": "Challenge your visual memory skills with daily puzzles and compete in leagues",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#0a0a1a",
+  "theme_color": "#6366f1",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["games", "education"],
+  "shortcuts": [
+    {
+      "name": "Play Daily Challenge",
+      "short_name": "Daily",
+      "description": "Start today's daily 3-pack challenge",
+      "url": "/app/play"
+    },
+    {
+      "name": "Weekly Run",
+      "short_name": "Weekly",
+      "description": "Start the weekly league run",
+      "url": "/app/run/weekly"
+    },
+    {
+      "name": "Leaderboards",
+      "short_name": "Ranks",
+      "description": "View leaderboards",
+      "url": "/app/leaderboards"
+    }
+  ]
+}
