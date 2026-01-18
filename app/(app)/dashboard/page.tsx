@@ -19,28 +19,36 @@ export default async function DashboardPage() {
   const dateKey = getDateKey(today)
   const weekKey = getWeekKey(today)
 
-  // Get user's ratings
-  const { data: ratings } = await supabase
-    .from('ratings')
-    .select('mode, pr, games_played')
-    .eq('user_id', user.id)
+  // Parallelize all database queries for better performance
+  const [
+    { data: ratings },
+    { data: todayAttempts },
+    { data: weeklyAttempts },
+  ] = await Promise.all([
+    // Get user's ratings
+    supabase
+      .from('ratings')
+      .select('mode, pr, games_played')
+      .eq('user_id', user.id),
 
-  // Get today's attempts
-  const { data: todayAttempts } = await supabase
-    .from('attempts')
-    .select('mode, score, accuracy, kind')
-    .eq('user_id', user.id)
-    .eq('date_key', dateKey)
-    .eq('kind', 'daily')
+    // Get today's attempts
+    supabase
+      .from('attempts')
+      .select('mode, score, accuracy, kind')
+      .eq('user_id', user.id)
+      .eq('date_key', dateKey)
+      .eq('kind', 'daily'),
 
-  // Get weekly run status
-  const { data: weeklyAttempts } = await supabase
-    .from('attempts')
-    .select('score, accuracy')
-    .eq('user_id', user.id)
-    .eq('date_key', weekKey)
-    .eq('kind', 'weekly')
-    .eq('mode', 'weekly_run')
+    // Get weekly run status
+    supabase
+      .from('attempts')
+      .select('score, accuracy')
+      .eq('user_id', user.id)
+      .eq('date_key', weekKey)
+      .eq('kind', 'weekly')
+      .eq('mode', 'weekly_run'),
+  ])
+
 
   const completedModes = new Set(todayAttempts?.map(a => a.mode) || [])
   const averagePR = ratings?.length

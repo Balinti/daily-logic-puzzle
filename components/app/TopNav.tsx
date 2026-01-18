@@ -42,47 +42,48 @@ export function TopNav({ user, entitlement }: TopNavProps) {
 
   const isPaid = entitlement?.plan !== 'free' && entitlement?.status === 'active'
 
+  const navItems = [
+    { href: '/app', label: 'Dashboard', isActive: pathname === '/app' },
+    { href: '/app/play', label: 'Daily Play', isActive: pathname.startsWith('/app/play') },
+    { href: '/app/run/weekly', label: 'Weekly Run', isActive: pathname.startsWith('/app/run') },
+    { href: '/app/leaderboards', label: 'Leaderboards', isActive: pathname.startsWith('/app/leaderboards') },
+  ]
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex h-14 items-center px-4 lg:px-6">
-        <Link href="/app" className="flex items-center gap-2 font-bold text-lg">
-          <span className="text-2xl">🧠</span>
+        <Link 
+          href="/app" 
+          className="flex items-center gap-2 font-bold text-lg"
+          aria-label="Pattern League - Go to dashboard"
+        >
+          <span className="text-2xl" aria-hidden="true">🧠</span>
           <span className="hidden sm:inline">Pattern League</span>
         </Link>
 
-        <nav id="main-nav" className="ml-6 hidden md:flex items-center gap-4 text-sm">
-          <Link
-            href="/app"
-            className={pathname === '/app' ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}
-          >
-            Dashboard
-          </Link>
-          <Link
-            href="/app/play"
-            className={pathname.startsWith('/app/play') ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}
-          >
-            Daily Play
-          </Link>
-          <Link
-            href="/app/run/weekly"
-            className={pathname.startsWith('/app/run') ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}
-          >
-            Weekly Run
-          </Link>
-          <Link
-            href="/app/leaderboards"
-            className={pathname.startsWith('/app/leaderboards') ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}
-          >
-            Leaderboards
-          </Link>
+        <nav 
+          id="main-nav" 
+          className="ml-6 hidden md:flex items-center gap-4 text-sm"
+          aria-label="Main navigation"
+        >
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={item.isActive ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}
+              aria-current={item.isActive ? 'page' : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           {!isPaid && (
-            <Link href="/pricing">
+            <Link href="/pricing" aria-label="Upgrade to League+ subscription">
               <Button variant="outline" size="sm" className="hidden sm:flex gap-1">
-                <Crown className="h-4 w-4 text-yellow-500" />
+                <Crown className="h-4 w-4 text-yellow-500" aria-hidden="true" />
                 Upgrade
               </Button>
             </Link>
@@ -91,15 +92,22 @@ export function TopNav({ user, entitlement }: TopNavProps) {
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-2">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="gap-2"
+                  aria-label={`User menu for ${user.display_name}`}
+                  aria-haspopup="menu"
+                >
                   {user.avatar_url ? (
                     <img
                       src={user.avatar_url}
-                      alt={user.display_name}
+                      alt=""
                       className="h-6 w-6 rounded-full"
+                      aria-hidden="true"
                     />
                   ) : (
-                    <User className="h-4 w-4" />
+                    <User className="h-4 w-4" aria-hidden="true" />
                   )}
                   <span className="hidden sm:inline">{user.display_name}</span>
                   {isPaid && (
@@ -109,30 +117,30 @@ export function TopNav({ user, entitlement }: TopNavProps) {
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" className="w-48" role="menu">
                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/app/profile">
-                    <User className="mr-2 h-4 w-4" />
+                  <Link href="/app/profile" role="menuitem">
+                    <User className="mr-2 h-4 w-4" aria-hidden="true" />
                     Profile
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/app/stats">
-                    <span className="mr-2">📊</span>
+                  <Link href="/app/stats" role="menuitem">
+                    <span className="mr-2" aria-hidden="true">📊</span>
                     Stats
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/app/settings">
-                    <Settings className="mr-2 h-4 w-4" />
+                  <Link href="/app/settings" role="menuitem">
+                    <Settings className="mr-2 h-4 w-4" aria-hidden="true" />
                     Settings
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut}>
-                  <LogOut className="mr-2 h-4 w-4" />
+                <DropdownMenuItem onClick={handleSignOut} role="menuitem">
+                  <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
                   Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
