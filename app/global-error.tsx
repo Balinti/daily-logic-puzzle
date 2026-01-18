@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import * as Sentry from '@sentry/nextjs'
 import { Inter } from 'next/font/google'
 
 const inter = Inter({ subsets: ['latin'] })
@@ -13,7 +14,11 @@ export default function GlobalError({
   reset: () => void
 }) {
   useEffect(() => {
-    console.error('Global error:', error)
+    // Log the error to Sentry
+    Sentry.captureException(error, {
+      tags: { boundary: 'global' },
+      extra: { digest: error.digest },
+    })
   }, [error])
 
   return (

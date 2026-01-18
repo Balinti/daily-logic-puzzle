@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import * as Sentry from '@sentry/nextjs'
 import { Button } from '@/components/ui/button'
 import { AlertTriangle, RefreshCw, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -13,7 +14,11 @@ export default function RunError({
   reset: () => void
 }) {
   useEffect(() => {
-    console.error('Weekly run error:', error)
+    // Log the error to Sentry
+    Sentry.captureException(error, {
+      tags: { boundary: 'weekly-run' },
+      extra: { digest: error.digest },
+    })
   }, [error])
 
   return (

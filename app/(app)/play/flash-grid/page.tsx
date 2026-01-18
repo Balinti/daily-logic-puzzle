@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { FlashGridGame } from '@/components/game/FlashGridGame'
+import dynamic from 'next/dynamic'
 import { ScoreBreakdown } from '@/components/app/ScoreBreakdown'
 import { ShareScoreCardButton } from '@/components/app/ShareScoreCardButton'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,21 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+
+// Lazy load the game component for better initial page load
+const FlashGridGame = dynamic(
+  () => import('@/components/game/FlashGridGame').then(mod => ({ default: mod.FlashGridGame })),
+  {
+    loading: () => (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-48 mx-auto" />
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-10 w-32 mx-auto" />
+      </div>
+    ),
+    ssr: false,
+  }
+)
 
 interface ChallengeData {
   mode: string

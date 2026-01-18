@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import * as Sentry from '@sentry/nextjs'
 import { Button } from '@/components/ui/button'
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react'
 import Link from 'next/link'
@@ -13,8 +14,11 @@ export default function AppError({
   reset: () => void
 }) {
   useEffect(() => {
-    // Log the error to an error reporting service
-    console.error('App error:', error)
+    // Log the error to Sentry
+    Sentry.captureException(error, {
+      tags: { boundary: 'app' },
+      extra: { digest: error.digest },
+    })
   }, [error])
 
   return (
