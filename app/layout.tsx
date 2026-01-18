@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { Toaster } from '@/components/ui/toast'
 import { PostHogProvider } from '@/lib/analytics/posthog-client'
+import { WebVitalsReporter } from '@/lib/analytics/web-vitals'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -52,6 +53,7 @@ export default function RootLayout({
       </head>
       <body className={inter.className}>
         <PostHogProvider>
+          <WebVitalsReporter />
           {children}
           <Toaster />
         </PostHogProvider>

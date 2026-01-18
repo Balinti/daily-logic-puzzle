@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { getColorHex } from '@/lib/game/generators/flashGrid'
 import { cn } from '@/lib/utils/format'
+import { useGridNavigation } from '@/lib/hooks/useGridNavigation'
 
 interface PatternGridProps {
   grid: number[][]
@@ -25,6 +26,21 @@ export function PatternGrid({
 }: PatternGridProps) {
   const cellSize = gridSize <= 3 ? 'w-20 h-20' : gridSize <= 4 ? 'w-16 h-16' : 'w-12 h-12'
 
+  const {
+    setCellRef,
+    handleKeyDown,
+    setFocusedCell,
+    getTabIndex,
+  } = useGridNavigation({
+    gridSize,
+    interactive,
+    onSelect: onCellClick,
+  })
+
+  const ariaLabel = interactive
+    ? `${gridSize} by ${gridSize} pattern grid. Use arrow keys to navigate, Enter or Space to select.`
+    : `${gridSize} by ${gridSize} pattern grid`
+
   return (
     <div
       className="inline-grid gap-2 p-4 bg-background rounded-xl shadow-inner mx-auto"
@@ -32,7 +48,7 @@ export function PatternGrid({
         gridTemplateColumns: `repeat(${gridSize}, 1fr)`,
       }}
       role="grid"
-      aria-label="Pattern grid"
+      aria-label={ariaLabel}
     >
       {grid.map((row, rowIndex) =>
         row.map((cell, colIndex) => {
@@ -55,6 +71,7 @@ export function PatternGrid({
           return (
             <motion.button
               key={`${rowIndex}-${colIndex}`}
+              ref={(el) => setCellRef(rowIndex, colIndex, el)}
               {...motionProps}
               className={cn(
                 cellSize,
@@ -65,10 +82,13 @@ export function PatternGrid({
               )}
               style={{ backgroundColor }}
               onClick={() => interactive && onCellClick?.(rowIndex, colIndex)}
+              onKeyDown={(e) => handleKeyDown(e, rowIndex, colIndex)}
+              onFocus={() => setFocusedCell({ row: rowIndex, col: colIndex })}
               disabled={!interactive}
               role="gridcell"
               aria-label={`Cell at row ${rowIndex + 1}, column ${colIndex + 1}${isActive ? ', filled' : ', empty'}`}
               aria-selected={isActive}
+              tabIndex={getTabIndex(rowIndex, colIndex)}
             />
           )
         })
