@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Crown, Zap, BarChart3, Infinity } from 'lucide-react'
+import { Crown, Zap, BarChart3, Infinity, AlertCircle, RefreshCw } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -23,9 +23,12 @@ interface PaywallModalProps {
 export function PaywallModal({ open, onOpenChange, trigger }: PaywallModalProps) {
   const router = useRouter()
   const [loading, setLoading] = useState<'weekly' | 'annual' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [retryCount, setRetryCount] = useState(0)
 
   const handleCheckout = async (priceKey: 'weekly' | 'annual') => {
     setLoading(priceKey)
+    setError(null)
     captureEvent(EVENTS.CHECKOUT_STARTED, { plan: priceKey, trigger })
 
     try {
@@ -37,11 +40,25 @@ export function PaywallModal({ open, onOpenChange, trigger }: PaywallModalProps)
 
       const data = await response.json()
 
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create checkout session')
+      }
+
       if (data.url) {
         window.location.href = data.url
+      } else {
+        throw new Error('No checkout URL received')
       }
-    } catch (error) {
-      console.error('Checkout error:', error)
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Something went wrong'
+      setError(errorMessage)
+      setRetryCount(prev => prev + 1)
+      captureEvent(EVENTS.CHECKOUT_STARTED, {
+        plan: priceKey,
+        trigger,
+        error: errorMessage,
+        retryCount: retryCount + 1
+      })
     } finally {
       setLoading(null)
     }
@@ -90,6 +107,22 @@ export function PaywallModal({ open, onOpenChange, trigger }: PaywallModalProps)
               </li>
             </ul>
           </div>
+
+          {error && (
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive text-sm" role="alert">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{error}</span>
+              {retryCount > 0 && (
+                <button
+                  onClick={() => setError(null)}
+                  className="ml-auto hover:text-destructive/80"
+                  aria-label="Dismiss error"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="grid gap-3 pt-2">
             <Button

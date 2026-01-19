@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { generateFlashGridChallenge, getColorHex } from '@/lib/game/generators/flashGrid'
 import { useReducedMotion } from '@/lib/hooks/useReducedMotion'
+import { useKeyboardShortcuts } from '@/lib/hooks/useKeyboardShortcuts'
 import { GameHUD } from './GameHUD'
 import { TimerBar } from './TimerBar'
 import { PatternGrid } from './PatternGrid'
@@ -32,6 +33,23 @@ export function FlashGridGame({ params, seed, onComplete }: FlashGridGameProps) 
   const [events, setEvents] = useState<Array<{ t: number; type: string }>>([])
   const [startTime, setStartTime] = useState(0)
   const prefersReducedMotion = useReducedMotion()
+
+  // Keyboard shortcuts for color selection (1-9) and submit (Enter)
+  useKeyboardShortcuts({
+    onNumberKey: (num) => {
+      if (phase === 'input' && num < params.colors) {
+        setSelectedColor(num)
+      }
+    },
+    onEnter: () => {
+      if (phase === 'input') {
+        handleSubmit()
+      } else if (phase === 'ready') {
+        handleStart()
+      }
+    },
+    enabled: phase === 'ready' || phase === 'input',
+  })
 
   useEffect(() => {
     setChallenge(generateFlashGridChallenge(seed, 3))
