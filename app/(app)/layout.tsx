@@ -1,4 +1,3 @@
-import { redirect } from 'next/navigation'
 import { getUserWithProfile } from '@/lib/auth/requireUser'
 import { AppShell } from '@/components/app/AppShell'
 
@@ -9,18 +8,15 @@ export default async function AppLayout({
 }) {
   const userData = await getUserWithProfile()
 
-  if (!userData) {
-    redirect('/login')
-  }
-
+  // App works without login - user data is optional
   return (
     <AppShell
-      user={{
+      user={userData ? {
         id: userData.user.id,
         display_name: userData.profile?.display_name || userData.user.email?.split('@')[0] || 'Player',
         avatar_url: userData.profile?.avatar_url || null,
-      }}
-      entitlement={userData.entitlement || undefined}
+      } : undefined}
+      entitlement={userData?.entitlement || undefined}
     >
       {children}
     </AppShell>

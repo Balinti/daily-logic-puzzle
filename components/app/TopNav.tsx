@@ -15,6 +15,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { ThemeToggle } from '@/components/app/ThemeToggle'
 import { createClient } from '@/lib/supabase/client'
+import { GoogleAuth } from "@/components/GoogleAuth"
 import { useRouter } from 'next/navigation'
 
 interface TopNavProps {
@@ -89,7 +90,7 @@ export function TopNav({ user, entitlement }: TopNavProps) {
             </Link>
           )}
 
-          {user && (
+          {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button 
@@ -145,6 +146,8 @@ export function TopNav({ user, entitlement }: TopNavProps) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+          ) : (
+            <GoogleAuth />
           )}
         </div>
       </div>

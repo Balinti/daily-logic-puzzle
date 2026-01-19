@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ThemeToggle } from '@/components/app/ThemeToggle'
+import { GoogleAuth } from '@/components/GoogleAuth'
 
 export default function LandingPage() {
   return (
@@ -19,12 +20,7 @@ export default function LandingPage() {
             <Link href="/pricing" className="text-sm text-muted-foreground hover:text-foreground">
               Pricing
             </Link>
-            <Link href="/login">
-              <Button variant="outline" size="sm">Sign In</Button>
-            </Link>
-            <Link href="/login">
-              <Button size="sm">Get Started</Button>
-            </Link>
+            <GoogleAuth />
           </nav>
         </div>
       </header>
@@ -44,7 +40,7 @@ export default function LandingPage() {
           with Pattern League - the competitive visual memory skill game.
         </p>
         <div className="mt-10 flex items-center justify-center gap-4">
-          <Link href="/login">
+          <Link href="/app/play">
             <Button size="lg">Start Playing Free</Button>
           </Link>
           <Link href="/pricing">
@@ -140,7 +136,7 @@ export default function LandingPage() {
           Join thousands of players challenging their visual memory every day.
           Free to play, no credit card required.
         </p>
-        <Link href="/login">
+        <Link href="/app/play">
           <Button size="lg">Start Playing Now</Button>
         </Link>
       </section>
